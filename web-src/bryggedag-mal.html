@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{--ink:#132029;--muted:#55636d;--line:#cfd8dd;--bg:#f3f6f7;--card:#fff;--acc:#c9431f;--sea:#2b5469;--soft:#fde4d6}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#14303f;color:#fff;padding:14px 16px}
+header .b{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#f2d29b}
+header h1{margin:2px 0 2px;font-size:22px;line-height:1.2}
+header .s{font-size:14px;color:#cfdde5}
+main{padding:12px;max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+h2{font-size:18px;margin:0 0 8px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:5px 12px}
+.kv span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.timer{font:700 42px/1.1 ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 16px;background:var(--sea);color:#fff;min-height:48px}
+button.alt{background:#e7edf0;color:var(--ink)}
+button.go{background:var(--acc)}
+.step{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+label.step{flex-direction:row;font-size:16px;color:var(--ink);font-weight:400}
+.step:last-child{border-bottom:0}
+.step input{width:26px;height:26px;flex:none;margin:0}
+.step.done span{color:var(--muted);text-decoration:line-through}
+.add{display:flex;justify-content:space-between;gap:10px;padding:8px;border-bottom:1px solid var(--line)}
+.add:last-child{border-bottom:0}
+.add.due{background:var(--soft);font-weight:700;border-radius:6px}
+.add.past{color:var(--muted)}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:600}
+input[type=text],textarea,select{font:inherit;font-size:17px;padding:10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:#fff;width:100%}
+select{width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.js-only{display:none}
+.js .js-only{display:block}
+.js .no-js{display:none}
+.muted{color:var(--muted);font-size:14px}
+.flash{animation:fl 1s 4}
+@keyframes fl{50%{background:#f8b89f}}
+textarea{min-height:110px}
+#res{font:12px ui-monospace,Menlo,monospace}
+ul{margin:4px 0;padding-left:20px}
+.alarm{position:fixed;left:8px;right:8px;bottom:8px;z-index:9;background:#b3261e;color:#fff;border-radius:12px;padding:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 6px 24px rgba(0,0,0,.35);font-weight:700;font-size:18px}
+.alarm[hidden]{display:none}
+.alarm button{background:#fff;color:#b3261e;flex:none}
+@media (prefers-reduced-motion: reduce){.flash{animation:none}}
+</style>
+</head>
+<body>
+<header><div class="b">__BREWERY__</div><h1>__H1__</h1><div class="s">__SUB__</div></header>
+<main>
+<section class="no-js"><strong>Tidtakere og lagring er av.</strong> Fila er åpnet uten JavaScript, for eksempel i forhåndsvisningen i Filer-appen på iPhone. Bryggearket under kan brukes som det er. Bruk Android-telefonen til tidtakere og målinger, eller tidtakeren i Klokke-appen.</section>
+<section><h2>Mål for bryggedagen</h2><div class="kv">__TARGETS__</div></section>
+<p class="muted js-only" style="margin:0">Skru opp medievolumet. Alarmen ringer til dere trykker Stopp alarm, og skjermen holdes på mens en tidtaker går.</p>
+<section class="js-only"><h2>Mesk</h2><div class="timer" id="tM">–</div><div class="muted" id="tMs"></div><div class="row" style="margin-top:10px"><button class="go" id="bMn" style="display:none">Start neste steg</button><button class="go" id="bM">Start mesk</button></div></section>
+<section class="js-only"><h2>Kok</h2><div class="timer" id="tB">–</div><div class="muted" id="tBs"></div><div class="row" style="margin-top:10px"><button class="go" id="bB">Start kok</button></div><div id="adds" style="margin-top:10px"></div>
+<p class="muted" style="margin:8px 0 0">Telefonen piper og vibrerer når noe skal i, så lenge siden er åpen og skjermen er på.</p></section>
+<section class="no-js"><h2>Tilsetninger i koken</h2>__ADDS_STATIC__</section>
+<section><h2>Sjekkliste</h2>__STEPS__</section>
+<section><h2>Målinger</h2><div class="grid">__MEAS__</div><div class="muted js-only" id="calc" style="margin-top:10px"></div></section>
+<section><h2>Notater</h2><textarea id="notes" placeholder="Avvik, tips til neste gang"></textarea></section>
+<section class="js-only"><h2>Når dere er ferdige</h2>
+<p class="muted" style="margin-top:0">Kopier resultatet eller lagre det som fil. Hjemme åpner dere batchen i appen og bruker Les inn under Bryggedag uten nett. Målingene, avkryssingen og notatene blir lagt inn.</p>
+<p class="muted" id="persistNote" style="display:none">Denne nettleseren lagrer ikke underveis. Ikke lukk siden før resultatet er kopiert.</p>
+<div class="row"><button id="bCopy">Kopier resultat</button><button class="alt" id="bSave">Lagre som fil</button></div>
+<textarea id="res" readonly style="margin-top:10px"></textarea></section>
+__REST__
+</main>
+<div class="alarm" id="alarm" hidden><span id="alarmTxt">Tid!</span><button id="alarmStop">Stopp alarm</button></div>
+<script type="application/json" id="hgbPayload">__PAYLOAD__</script>
+<script>const DATA = __DATA__;</script>
+<script>
+(function(){
+  var D = DATA; document.documentElement.classList.add('js');
+  // In the Android app (Capacitor) the alarms are also scheduled as system notifications, so they ring with the phone locked.
+  var NATIVE = false; try { NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); } catch (e) {}
+  var LN = NATIVE && window.capacitorLocalNotifications ? capacitorLocalNotifications.LocalNotifications : null;
+  var NB = (Math.abs(parseInt(D.no, 10) || 0) % 1000) * 1000 + 100;
+  var KEY = 'hgb-bryggedag-' + D.id, persist = true;
+  var st = { checks:{}, m:{}, timers:{}, notes:'', alerted:{} };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); for (var k in o) st[k] = o[k]; } } catch (e) { persist = false; }
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function num(v){ var n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(n) ? n : NaN; }
+  function f(n, d){ return isFinite(n) ? n.toFixed(d).replace('.', ',') : '–'; }
+  function platoToSg(p){ return 1 + p / (258.6 - (p / 258.2) * 227.1); }
+  function sgOf(m){ if (!m) return NaN; var v = num(m.v); if (!isFinite(v)) return NaN; return m.u === 'brix' ? platoToSg(v / D.wcf) : v; }
+  function mmss(ms){ var neg = ms < 0; ms = Math.abs(ms); var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    return (neg ? '-' : '') + (h ? h + ':' + (m < 10 ? '0' : '') + m : m) + ':' + (x < 10 ? '0' : '') + x; }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { persist = false; $('persistNote').style.display = 'block'; } updRes(); }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-m]'), function(el){
+    var p = el.getAttribute('data-m').split('.');
+    var v = p.length > 1 ? (st.m[p[0]] || {})[p[1]] : st.m[p[0]];
+    if (v != null && v !== '') el.value = v;
+    el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', function(){
+      if (p.length > 1) {
+        st.m[p[0]] = st.m[p[0]] || {}; st.m[p[0]][p[1]] = el.value;
+        var u = document.querySelector('[data-m="' + p[0] + '.u"]'); if (u) st.m[p[0]].u = u.value;
+      } else st.m[p[0]] = el.value;
+      save(); calc();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-k]'), function(cb){
+    var k = cb.getAttribute('data-k'), row = cb.parentNode;
+    cb.checked = !!st.checks[k]; row.classList.toggle('done', cb.checked);
+    cb.addEventListener('change', function(){ st.checks[k] = cb.checked; row.classList.toggle('done', cb.checked); save(); });
+  });
+  var notes = $('notes'); notes.value = st.notes || ''; notes.addEventListener('input', function(){ st.notes = notes.value; save(); });
+
+  var ac = null;
+  function unlock(){ try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} }
+  // Loud alarm: two-tone square wave bursts and vibration, repeated until Stopp alarm is pressed (max 2 min).
+  var alarmT = null, alarmEnd = 0, wl = null;
+  function tone(t0, f, dur){ var o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = f; o.connect(g); g.connect(ac.destination);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.9, t0 + 0.01); g.gain.setValueAtTime(0.9, t0 + dur - 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.start(t0); o.stop(t0 + dur + 0.02); }
+  function ring(){
+    try { if (navigator.vibrate) navigator.vibrate([600, 200, 600, 200, 600]); } catch (e) {}
+    if (!ac) return;
+    try { if (ac.state === 'suspended') ac.resume(); var t = ac.currentTime + 0.02; for (var k = 0; k < 4; k++) { tone(t + k * 0.5, 1050, 0.22); tone(t + k * 0.5 + 0.24, 1400, 0.22); } } catch (e) {}
+  }
+  function beep(msg, at){
+    $('alarmTxt').textContent = msg || 'Tid!'; $('alarm').hidden = false;
+    if (LN && at && Date.now() - at > 30000) return;
+    alarmEnd = Date.now() + 120000; if (alarmT) return; ring();
+    alarmT = setInterval(function(){ if (Date.now() > alarmEnd) stopAlarm(); else ring(); }, 2500);
+  }
+  function stopAlarm(){ if (alarmT) clearInterval(alarmT); alarmT = null; $('alarm').hidden = true; try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {} }
+  $('alarmStop').addEventListener('click', stopAlarm);
+  // Keep the screen on while a timer runs, so the phone does not lock and silence the page.
+  function keepAwake(){
+    var on = !!(st.timers.mashStart || st.timers.boilStart);
+    if (on && !wl && navigator.wakeLock && document.visibilityState === 'visible') { wl = 'pending'; navigator.wakeLock.request('screen').then(function(l){ wl = l; l.addEventListener('release', function(){ wl = null; }); }).catch(function(){ wl = null; }); }
+    if (!on && wl && wl.release) { wl.release(); wl = null; }
+  }
+  function timerBtn(id, key, label){
+    var b = $(id);
+    function lbl(){ b.textContent = st.timers[key] ? 'Nullstill' : label; b.className = st.timers[key] ? 'alt' : 'go'; }
+    lbl();
+    b.addEventListener('click', function(){
+      unlock();
+      if (st.timers[key]) { if (!confirm('Nullstille tidtakeren?')) return; delete st.timers[key];
+        if (key === 'mashStart') for (var k in st.timers) if (/^mashStep/.test(k)) delete st.timers[k];
+        for (var a in st.alerted) if ((key === 'mashStart' ? /^(m|h)/ : /^a/).test(a) || a === (key === 'mashStart' ? 'mdone' : 'bdone')) delete st.alerted[a]; }
+      else st.timers[key] = Date.now();
+      lbl(); save(); tick();
+    });
+  }
+  timerBtn('bM', 'mashStart', 'Start mesk'); timerBtn('bB', 'boilStart', 'Start kok');
+  // Each mash step has its own start time. When a step ends the timer waits while you heat up,
+  // and the next step starts first when you press its button.
+  function mkey(i){ return i === 0 ? 'mashStart' : 'mashStep' + i; }
+  function mstate(now){
+    if (!st.timers.mashStart || !D.mash.length) return null;
+    var i = 0; while (i + 1 < D.mash.length && st.timers[mkey(i + 1)]) i++;
+    var start = st.timers[mkey(i)], left = D.mash[i].min * 60000 - (now - start);
+    if (left > 0) return { phase:'step', i:i, left:left };
+    if (i + 1 < D.mash.length) return { phase:'heat', i:i + 1, since:start + D.mash[i].min * 60000 };
+    return { phase:'done', at:start + D.mash[i].min * 60000 };
+  }
+  $('bMn').addEventListener('click', function(){
+    unlock(); var ms = mstate(Date.now());
+    if (ms && ms.phase === 'heat') { st.timers[mkey(ms.i)] = Date.now(); save(); tick(); }
+  });
+  $('adds').innerHTML = D.adds.map(function(a, i){ return '<div class="add" id="ad' + i + '"><span>' + esc(a.what) + '</span><span id="adt' + i + '"></span></div>'; }).join('');
+
+  // Future alarms from the current state. Each gets a fixed id, so a new plan replaces the old one.
+  function plan(now){
+    var out = [], ms = mstate(now);
+    if (ms && ms.phase === 'step') { var s = D.mash[ms.i], nx = D.mash[ms.i + 1];
+      out.push({ id:NB + ms.i, at:now + ms.left, title:s.name + ' ferdig', body:nx ? 'Varm opp til ' + nx.temp + ' °C og trykk Start ' + nx.name.toLowerCase() + '.' : 'Mesken er ferdig.' }); }
+    if (st.timers.boilStart) { var bs = st.timers.boilStart;
+      D.adds.forEach(function(a, i){ var at = bs + (D.boilMin - a.at) * 60000; if (at > now) out.push({ id:NB + 20 + i, at:at, title:'Tilsett nå', body:a.what }); });
+      var be = bs + D.boilMin * 60000; if (be > now) out.push({ id:NB + 19, at:be, title:'Koket er ferdig', body:'Slå av varmen.' }); }
+    return out;
+  }
+  var lastPlan = null;
+  function syncNative(){
+    if (!LN) return;
+    var p = plan(Date.now()), key = JSON.stringify(p.map(function(x){ return [x.id, Math.round(x.at / 1000)]; }));
+    if (key === lastPlan) return; lastPlan = key;
+    var all = []; for (var i = 0; i < 100; i++) all.push({ id:NB + i });
+    LN.cancel({ notifications:all }).catch(function(){}).then(function(){
+      if (!p.length) return;
+      return LN.schedule({ notifications:p.map(function(x){ return { id:x.id, title:x.title, body:x.body, channelId:'hgb-alarm', sound:'alarm.wav', smallIcon:'ic_stat_beer', iconColor:'#c9431f', schedule:{ at:new Date(x.at), allowWhileIdle:true } }; }) });
+    }).catch(function(e){ lastPlan = null; try { console.log('Varsel feilet', e); } catch (x) {} });
+  }
+  if (LN) {
+    LN.createChannel({ id:'hgb-alarm', name:'Bryggealarmer', description:'Mesk, humle og kok', importance:5, visibility:1, sound:'alarm.wav', vibration:true, lights:true, lightColor:'#c9431f' }).catch(function(){});
+    LN.requestPermissions().catch(function(){});
+  }
+  function tick(){
+    var now = Date.now(); keepAwake(); syncNative();
+    var ms = mstate(now), bn = $('bMn');
+    if (ms && ms.phase === 'step') {
+      var s = D.mash[ms.i];
+      $('tM').textContent = mmss(ms.left); $('tMs').textContent = s.name + ' ' + s.temp + ' °C, ' + mmss(ms.left) + ' igjen'; bn.style.display = 'none';
+    } else if (ms && ms.phase === 'heat') {
+      var n = D.mash[ms.i];
+      $('tM').textContent = '+' + mmss(now - ms.since);
+      $('tMs').textContent = 'Varm opp til ' + n.temp + ' °C. Trykk Start ' + n.name.toLowerCase() + ' når temperaturen er nådd. Klokka over viser hvor lenge dere har varmet.';
+      bn.style.display = ''; bn.textContent = 'Start ' + n.name.toLowerCase();
+      if (!st.alerted['h' + ms.i]) { st.alerted['h' + ms.i] = 1; save(); beep(D.mash[ms.i - 1].name + ' ferdig. Varm opp til ' + n.temp + ' °C', ms.since); }
+    } else if (ms) {
+      $('tM').textContent = 'Ferdig'; $('tMs').textContent = 'Alle meskesteg er ferdige'; bn.style.display = 'none';
+      if (!st.alerted.mdone) { st.alerted.mdone = 1; save(); beep('Mesken er ferdig', ms.at); }
+    } else { bn.style.display = 'none'; $('tM').textContent = '–'; $('tMs').textContent = D.mash.map(function(s){ return s.name + ' ' + s.temp + ' °C i ' + s.min + ' min'; }).join(', ') + (D.mash.length > 1 ? '. Hvert steg startes for seg, så dere får tid til å varme opp imellom.' : ''); }
+    if (st.timers.boilStart) {
+      var left = D.boilMin * 60000 - (now - st.timers.boilStart), lm = left / 60000, next = null;
+      $('tB').textContent = left > 0 ? mmss(left) : 'Ferdig';
+      D.adds.forEach(function(a, i){
+        var row = $('ad' + i), t = $('adt' + i);
+        if (lm <= a.at) { t.textContent = 'Skal være i'; if (!st.alerted['a' + i]) { st.alerted['a' + i] = 1; save(); beep('Tilsett: ' + a.what, st.timers.boilStart + (D.boilMin - a.at) * 60000); row.className = 'add due flash'; setTimeout(function(){ row.className = 'add past'; }, 6000); } else if (row.className.indexOf('flash') < 0) row.className = 'add past'; }
+        else { if (!next) next = a; var d = (lm - a.at) * 60000; row.className = d < 60000 ? 'add due' : 'add'; t.textContent = 'om ' + mmss(d); }
+      });
+      $('tBs').textContent = next ? 'Neste: ' + next.what : (left > 0 ? 'Ingen flere tilsetninger' : 'Slå av varmen');
+      if (left <= 0 && !st.alerted.bdone) { st.alerted.bdone = 1; save(); beep('Koket er ferdig. Slå av varmen', st.timers.boilStart + D.boilMin * 60000); }
+    } else {
+      $('tB').textContent = D.boilMin + ':00'; $('tBs').textContent = D.boilMin + ' min kok';
+      D.adds.forEach(function(a, i){ $('ad' + i).className = 'add'; $('adt' + i).textContent = a.at + ' min igjen'; });
+    }
+  }
+  function calc(){
+    var m = st.m, out = [];
+    var pre = sgOf(m.pre), og = sgOf(m.og), preV = num(m.preVol), postV = num(m.postVol), fermV = num(m.fermVol), bm = num(m.boilMinActual) || D.boilMin;
+    if (isFinite(pre)) out.push('Gravitet før kok: ' + f(pre, 3) + ' (mål ' + f(D.t.preSG, 3) + ')');
+    if (isFinite(og)) out.push('OG: ' + f(og, 3) + ' (mål ' + f(D.t.og, 3) + ')');
+    if (isFinite(preV) && isFinite(postV)) out.push('Avdamping: ' + f((preV - postV) / (bm / 60), 1) + ' L per time (profil ' + f(D.eq.boilOff, 1) + ')');
+    var postCold = isFinite(postV) ? postV * (1 - D.eq.shrink) : (isFinite(fermV) ? fermV + D.eq.kettle : NaN);
+    if (isFinite(og) && isFinite(postCold) && D.ptsTheo > 0) out.push('Meskeeffektivitet: ca. ' + f((og - 1) * 1000 * postCold / D.ptsTheo * 100, 0) + ' % (oppskrift ' + D.eff + ' %)');
+    if (isFinite(postV) && isFinite(fermV)) out.push('Igjen i kjelen: ' + f(postV * (1 - D.eq.shrink) - fermV, 1) + ' L');
+    $('calc').innerHTML = out.map(esc).join('<br>');
+  }
+  function updRes(){ $('res').value = JSON.stringify({ hgb:1, id:D.id, no:D.no, m:st.m, checks:st.checks, timers:(function(){ var t = {}; for (var k in st.timers) if (/^(mashStart|mashStep\d+|boilStart)$/.test(k) && st.timers[k]) t[k] = st.timers[k]; return t; })(), notes:st.notes || '', at:Date.now() }); }
+  $('bCopy').addEventListener('click', function(){
+    updRes(); var t = $('res').value;
+    function done(){ $('bCopy').textContent = 'Kopiert'; setTimeout(function(){ $('bCopy').textContent = 'Kopier resultat'; }, 2000); }
+    function fallback(){ var r = $('res'); r.focus(); r.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} if (ok) done(); else alert('Marker all teksten i feltet under og kopier den.'); }
+    if (NATIVE && window.capacitorClipboard) { capacitorClipboard.Clipboard.write({ string:t }).then(done, fallback); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
+  });
+  if (NATIVE && window.capacitorShare) $('bSave').textContent = 'Del resultat';
+  $('bSave').addEventListener('click', function(){
+    updRes();
+    if (NATIVE && window.capacitorShare) { capacitorShare.Share.share({ title:'Bryggedag #' + D.no, text:$('res').value, dialogTitle:'Del resultatet' }).catch(function(){}); return; }
+    try { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([$('res').value], { type:'application/json' })); a.download = 'bryggedag-' + D.no + '.json'; document.body.appendChild(a); a.click(); a.remove(); }
+    catch (e) { alert('Kunne ikke lagre fila. Bruk Kopier resultat i stedet.'); }
+  });
+  try { localStorage.setItem(KEY + '-test', '1'); localStorage.removeItem(KEY + '-test'); } catch (e) { persist = false; $('persistNote').style.display = 'block'; }
+  calc(); updRes(); tick(); setInterval(tick, 1000);
+  document.addEventListener('visibilitychange', tick);
+})();
+</script>
+</body>
+</html>

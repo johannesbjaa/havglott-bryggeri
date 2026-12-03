@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Havgløtt Bryggedag</title>
+<style>
+:root{--ink:#132029;--muted:#55636d;--line:#cfd8dd;--bg:#f3f6f7;--card:#fff;--acc:#c9431f;--sea:#2b5469}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#14303f;color:#fff;padding:16px;display:flex;gap:14px;align-items:center}
+header img{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #f2d29b}
+header .b{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#f2d29b}
+header h1{margin:2px 0 0;font-size:22px;line-height:1.2}
+main{padding:12px;max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+h2{font-size:18px;margin:0 0 8px}
+p{margin:0 0 8px}
+.muted{color:var(--muted);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 16px;background:var(--sea);color:#fff;min-height:48px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.btn.go,button.go{background:var(--acc)}
+button.alt{background:#e7edf0;color:var(--ink)}
+.brew{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.brew:last-child{border-bottom:0}
+.brew strong{display:block}
+.ok{color:#1f7a3a;font-weight:600}
+.bad{color:var(--acc);font-weight:600}
+.status{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin-bottom:10px}
+[hidden]{display:none!important}
+#msg{display:none;background:#fde4d6;border-radius:8px;padding:10px;margin-top:10px}
+</style>
+</head>
+<body>
+<header><img src="img/logo.jpg" alt=""><div><div class="b">Havgløtt Bryggeri</div><h1>Bryggedag</h1></div></header>
+<main>
+<section>
+  <h2>Bryggedager</h2>
+  <div id="list"><p class="muted">Ingen bryggedager ennå.</p></div>
+  <div class="row" style="margin-top:10px"><label class="btn go" for="file">Åpne bryggedagsfil</label><input type="file" id="file" hidden></div>
+  <p class="muted" style="margin-top:10px">Trykk «Last ned bryggedagsfil» på batchen i bryggeloggen. Fila havner i Nedlastinger, og herfra åpner dere den. Henter dere en ny fil for samme batch, beholder appen det dere har krysset av og målt.</p>
+  <div id="msg"></div>
+</section>
+<section>
+  <h2>Alarmer</h2>
+  <div class="status" id="status"><span>Sjekker …</span><span></span></div>
+  <div class="row"><button id="bTest">Test alarm om 10 sekunder</button><button class="alt" id="bExact" hidden>Tillat nøyaktige alarmer</button></div>
+  <p class="muted" style="margin-top:10px">Alarmene ringer når telefonen er låst og uten nett. Trykk på testknappen, lås telefonen og vent. Hører dere ingenting, sjekk at varsler for appen er slått på, og at «Ikke forstyrr» er av.</p>
+</section>
+<section>
+  <h2>Bryggeloggen</h2>
+  <p class="muted">Oppskrifter, batcher, lager og statistikk ligger i bryggeloggen. Åpne den i Chrome, trykk på menyen med tre prikker og velg «Legg til på startsiden». Da får den et eget ikon og åpner seg uten Claude-appen.</p>
+</section>
+</main>
+<script src="vendor/capacitor.js"></script>
+<script src="vendor/local-notifications.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); };
+  var NATIVE = false; try { NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); } catch (e) {}
+  var LN = NATIVE && window.capacitorLocalNotifications ? capacitorLocalNotifications.LocalNotifications : null;
+
+  function msg(t){ var m = $('msg'); m.textContent = t; m.style.display = t ? 'block' : 'none'; }
+  function files(){ try { return JSON.parse(localStorage.getItem('hgb-files')) || []; } catch (e) { return []; } }
+  function saveFiles(l){ localStorage.setItem('hgb-files', JSON.stringify(l)); }
+  function plain(html){ var t = document.createElement('textarea'); t.innerHTML = html || ''; return t.value; }
+
+  function render(){
+    var l = files().sort(function(a, b){ return (b.added || 0) - (a.added || 0); });
+    $('list').innerHTML = l.length ? l.map(function(f){
+      return '<div class="brew"><div><strong>' + esc(f.h1) + '</strong><span class="muted">' + esc(f.sub) + '</span></div>'
+        + '<div class="row" style="flex-wrap:nowrap"><button class="go" data-open="' + esc(f.id) + '">Åpne</button><button class="alt" data-del="' + esc(f.id) + '" aria-label="Fjern">✕</button></div></div>';
+    }).join('') : '<p class="muted">Ingen bryggedager ennå.</p>';
+  }
+
+  $('list').addEventListener('click', function(e){
+    var o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
+    if (o) location.href = 'brew.html?id=' + encodeURIComponent(o.getAttribute('data-open'));
+    if (d) {
+      var id = d.getAttribute('data-del'), f = files().find(function(x){ return x.id === id; });
+      if (!f || !confirm('Fjerne ' + f.h1 + ' fra appen? Avkrysninger og målinger som ikke er lest inn i bryggeloggen, forsvinner.')) return;
+      if (LN && f.no != null) { var nb = (Math.abs(parseInt(f.no, 10) || 0) % 1000) * 1000 + 100, all = []; for (var i = 0; i < 100; i++) all.push({ id:nb + i }); LN.cancel({ notifications:all }).catch(function(){}); }
+      localStorage.removeItem('hgb-file-' + id); localStorage.removeItem('hgb-bryggedag-' + id);
+      saveFiles(files().filter(function(x){ return x.id !== id; })); render();
+    }
+  });
+
+  $('file').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      var p = null;
+      try { var doc = new DOMParser().parseFromString(String(r.result), 'text/html'), el = doc.getElementById('hgbPayload'); p = el ? JSON.parse(el.textContent) : null; } catch (x) { p = null; }
+      if (!p || p.v !== 1 || !p.DATA || !p.DATA.id) { msg('Fant ikke en bryggedag i fila. Last ned bryggedagsfila på nytt fra batchen i bryggeloggen, eldre filer virker ikke i appen.'); return; }
+      var id = String(p.DATA.id);
+      localStorage.setItem('hgb-file-' + id, JSON.stringify(p));
+      var l = files().filter(function(x){ return x.id !== id; });
+      l.push({ id:id, no:p.DATA.no, h1:plain(p.H1), sub:plain(p.SUB), added:Date.now() });
+      saveFiles(l); msg('');
+      location.href = 'brew.html?id=' + encodeURIComponent(id);
+    };
+    r.onerror = function(){ msg('Klarte ikke å lese fila.'); };
+    r.readAsText(f);
+  });
+
+  function status(){
+    if (!LN) { $('status').innerHTML = '<span>Alarmer</span><span class="bad">Bare i Android-appen</span>'; $('bTest').disabled = true; return; }
+    Promise.all([
+      LN.checkPermissions().catch(function(){ return {}; }),
+      (LN.checkExactNotificationSetting ? LN.checkExactNotificationSetting() : Promise.resolve({ exact_alarm:'granted' })).catch(function(){ return {}; })
+    ]).then(function(res){
+      var shown = res[0].display === 'granted', exact = res[1].exact_alarm === 'granted';
+      $('status').innerHTML = '<span>Varsler</span><span class="' + (shown ? 'ok' : 'bad') + '">' + (shown ? 'Tillatt' : 'Ikke tillatt') + '</span>'
+        + '<span>Nøyaktige alarmer</span><span class="' + (exact ? 'ok' : 'bad') + '">' + (exact ? 'Tillatt' : 'Ikke tillatt') + '</span>';
+      $('bExact').hidden = exact;
+    });
+  }
+  if (LN) {
+    LN.createChannel({ id:'hgb-alarm', name:'Bryggealarmer', description:'Mesk, humle og kok', importance:5, visibility:1, sound:'alarm.wav', vibration:true, lights:true, lightColor:'#c9431f' }).catch(function(){});
+    LN.requestPermissions().catch(function(){}).then(status);
+    document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') status(); });
+  } else status();
+
+  $('bExact').addEventListener('click', function(){ if (LN && LN.changeExactNotificationSetting) LN.changeExactNotificationSetting().catch(function(){}).then(status); });
+  $('bTest').addEventListener('click', function(){
+    if (!LN) return;
+    LN.schedule({ notifications:[{ id:99001, title:'Testalarm', body:'Slik høres alarmen ut på bryggedagen.', channelId:'hgb-alarm', sound:'alarm.wav', smallIcon:'ic_stat_beer', iconColor:'#c9431f', schedule:{ at:new Date(Date.now() + 10000), allowWhileIdle:true } }] })
+      .then(function(){ $('bTest').textContent = 'Lås telefonen nå'; setTimeout(function(){ $('bTest').textContent = 'Test alarm om 10 sekunder'; }, 12000); })
+      .catch(function(e){ alert('Kunne ikke sette alarmen: ' + (e && e.message ? e.message : e)); });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

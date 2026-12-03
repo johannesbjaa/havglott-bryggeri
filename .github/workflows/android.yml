@@ -1,0 +1,55 @@
+name: Bygg Android-app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Installer pakker
+        run: npm ci
+
+      - name: Bygg nettdelen og synk til Android
+        run: |
+          node scripts/build-web.mjs
+          npx cap sync android
+
+      - name: Bygg APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Gi APK-en et fast navn
+        run: cp android/app/build/outputs/apk/release/app-release.apk havglott-bryggedag.apk
+
+      - name: Legg ut som release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Havgløtt Bryggedag 1.0.${{ github.run_number }}
+          body: |
+            Last ned havglott-bryggedag.apk på Android-telefonen og åpne den for å installere.
+            Siste versjon ligger alltid på https://github.com/${{ github.repository }}/releases/latest/download/havglott-bryggedag.apk
+          files: havglott-bryggedag.apk
+          make_latest: true
