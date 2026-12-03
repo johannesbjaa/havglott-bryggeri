@@ -20,6 +20,7 @@ h2{font-size:18px;margin:0 0 4px}
 p.h{margin:0 0 10px;color:var(--muted);font-size:14px}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+select{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;width:100%;min-height:50px;color:var(--ink);background:#fff}
 input{font:inherit;font-size:20px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;width:100%;min-height:50px;color:var(--ink);background:#fff;font-variant-numeric:tabular-nums}
 input:focus{outline:2px solid var(--sea);outline-offset:1px}
 dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line)}
@@ -79,6 +80,7 @@ dl:empty{display:none}
 <section id="keg" data-tool="keg">
   <h2>Karbonering på fat</h2>
   <p class="h">Trykket på regulatoren for ønsket kullsyre ved fatets temperatur.</p>
+  <label style="margin-bottom:10px">Ølstil<select data-style></select></label>
   <div class="fields">
     <label>CO₂ (vol)<input data-in="v" inputmode="decimal" value="2,5"></label>
     <label>Temperatur (°C)<input data-in="t" inputmode="decimal" value="4"></label>
@@ -87,6 +89,7 @@ dl:empty{display:none}
 </section>
 <section id="prime" data-tool="prime">
   <h2>Sukker til flasking</h2>
+  <label style="margin-bottom:10px">Ølstil<select data-style></select></label>
   <div class="fields">
     <label>Øl (L)<input data-in="l" inputmode="decimal" value="20"></label>
     <label>Mål CO₂ (vol)<input data-in="v" inputmode="decimal" value="2,4"></label>
@@ -136,6 +139,21 @@ dl:empty{display:none}
   // Accept 1048 or 48 as 1,048 when someone skips the comma
   function sgIn(v){ var n = num(v, NaN); if (!isFinite(n)) return NaN; if (n >= 1000) return n / 1000; if (n > 1.2 && n < 200) return 1 + n / 1000; return n; }
 
+  // Typical CO2 volumes per style (BYO's carbonation chart and common brewing tables)
+  var STYLES = [
+    ['Britisk ale, bitter og mild', 1.5, 2.2], ['Porter og stout', 1.7, 2.3], ['Irsk stout', 1.6, 2.0],
+    ['Amerikansk pale ale og IPA', 2.2, 2.7], ['Blonde ale', 2.3, 2.8], ['Kölsch', 2.4, 2.8],
+    ['Tsjekkisk pils', 2.2, 2.5], ['Tysk og italiensk pils', 2.4, 2.7], ['Norsk og amerikansk lys lager', 2.5, 2.8],
+    ['Märzen og bock', 2.2, 2.7], ['Belgisk ale, dubbel og tripel', 2.0, 3.0], ['Saison', 2.8, 3.5],
+    ['Hveteøl, weizen og witbier', 3.3, 4.5], ['Lambic og surt fruktøl', 3.0, 4.5]];
+  function styleRows(card, v){
+    var sel = card.querySelector('[data-style]'), st = sel && sel.value !== '' ? STYLES[+sel.value] : null, out = [];
+    if (st) { out.push(['Vanlig for stilen', fmt(st[1], 1) + ' til ' + fmt(st[2], 1) + ' vol']); if (v < st[1] - 0.001 || v > st[2] + 0.001) out.push(['Merk', 'Utenfor stilens område']); }
+    return out;
+  }
+  document.querySelectorAll('[data-style]').forEach(function(s){
+    s.innerHTML = '<option value="">Velg ølstil …</option>' + STYLES.map(function(x, i){ return '<option value="' + i + '">' + x[0] + ' (' + fmt(x[1], 1) + ' til ' + fmt(x[2], 1) + ')</option>'; }).join('');
+  });
   var wcf = num(localStorage.getItem('hgb-wcf'), 1.04);
   function setWcf(v){ wcf = v; try { localStorage.setItem('hgb-wcf', String(v)); } catch (e) {} document.querySelectorAll('[data-wcf]').forEach(function(i){ if (document.activeElement !== i) i.value = fmt(v, 2); }); }
   setWcf(wcf);
@@ -162,9 +180,10 @@ dl:empty{display:none}
         var o = sgIn(q(card, 'og').value), f = sgIn(q(card, 'fg').value);
         if (!isFinite(o) || !isFinite(f)) { kv(card, []); break; }
         kv(card, [['Alkohol', fmt(abvOf(o, f), 1) + ' %', 1], ['Forgjæring', fmt((o - f) / (o - 1) * 100, 0) + ' %']]); break; }
-      case 'keg': { var b = kegPressureBar(g('v'), g('t')); kv(card, [['Trykk', fmt(b, 2) + ' bar', 1], ['I psi', fmt(b / 0.0689476, 1) + ' psi']]); break; }
+      case 'keg': { var b = kegPressureBar(g('v'), g('t')); kv(card, [['Trykk', fmt(b, 2) + ' bar', 1], ['I psi', fmt(b / 0.0689476, 1) + ' psi']].concat(styleRows(card, g('v')))); break; }
       case 'prime': { var add = Math.max(0, g('v') - residualCO2(g('t')));
-        kv(card, [['Rørsukker', fmt(add * 4.0 * g('l'), 0) + ' g', 1], ['Per liter', fmt(add * 4.0, 1) + ' g'], ['Druesukker', fmt(add * 4.4 * g('l'), 0) + ' g'], ['Kullsyre igjen i ølet', fmt(residualCO2(g('t')), 2) + ' vol']]); break; }
+        kv(card, [['Rørsukker', fmt(add * 4.0 * g('l'), 0) + ' g', 1], ['Per liter', fmt(add * 4.0, 1) + ' g'], ['Druesukker', fmt(add * 4.4 * g('l'), 0) + ' g'], ['Kullsyre igjen i ølet', fmt(residualCO2(g('t')), 2) + ' vol']]
+          .concat(styleRows(card, g('v'))).concat(g('v') > 3.0 ? [['Flasker', 'Over ca. 3 vol tåler vanlige flasker dårlig. Bruk tykke flasker.']] : [])); break; }
       case 'dilute': {
         var v = g('v'), p = (sgIn(q(card, 'g').value) - 1) * 1000, t = (sgIn(q(card, 't').value) - 1) * 1000;
         if (!(v > 0 && p > 0 && t > 0)) { kv(card, []); break; }
@@ -179,7 +198,9 @@ dl:empty{display:none}
   cards.forEach(function(c){ run(c); });
   document.addEventListener('input', function(e){
     if (e.target.hasAttribute('data-wcf')) { var v = num(e.target.value, NaN); if (v > 0.9 && v < 1.2) { setWcf(v); cards.forEach(function(c){ run(c, 'wcf'); }); } return; }
-    var card = e.target.closest('[data-tool]'); if (card) run(card, e.target);
+    var card = e.target.closest('[data-tool]'); if (!card) return;
+    if (e.target.hasAttribute('data-style') && e.target.value !== '') { var st = STYLES[+e.target.value]; q(card, 'v').value = fmt(Math.round((st[1] + st[2]) * 5) / 10, 1); }
+    run(card, e.target);
   });
   document.getElementById('back').addEventListener('click', function(e){ if (history.length > 1) { e.preventDefault(); history.back(); } });
 })();
