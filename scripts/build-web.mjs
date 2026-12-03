@@ -14,6 +14,7 @@ mkdirSync(join(www, 'vendor'), { recursive: true });
 mkdirSync(join(www, 'img'), { recursive: true });
 
 copyFileSync(join(root, 'web-src/index.html'), join(www, 'index.html'));
+copyFileSync(join(root, 'web-src/tools.html'), join(www, 'tools.html'));
 copyFileSync(join(root, 'web-src/logo.jpg'), join(www, 'img/logo.jpg'));
 const vendor = {
   'capacitor.js': 'node_modules/@capacitor/core/dist/capacitor.js',
@@ -65,7 +66,7 @@ if (/__[A-Z_]+__/.test(t)) throw new Error('Plassholder igjen i malen: ' + t.mat
 
 // A way back to the list at the top of the page.
 must('<header>');
-t = t.replace('<header>', '<header><a href="index.html" style="display:inline-block;color:#f2d29b;font-size:15px;text-decoration:none;margin-bottom:6px">‹ Alle bryggedager</a>');
+t = t.replace('<header>', '<header><div style="display:flex;justify-content:space-between;margin-bottom:6px"><a href="index.html" style="color:#f2d29b;font-size:15px;text-decoration:none">‹ Alle bryggedager</a><a href="tools.html" style="color:#f2d29b;font-size:15px;text-decoration:none">Verktøy ›</a></div>');
 
 writeFileSync(join(www, 'brew.html'), t);
 console.log('www/ bygget');

@@ -34,6 +34,7 @@ button.alt{background:#e7edf0;color:var(--ink)}
 <body>
 <header><img src="img/logo.jpg" alt=""><div><div class="b">Havgløtt Bryggeri</div><h1>Bryggedag</h1></div></header>
 <main>
+<a class="btn" href="tools.html" style="text-decoration:none;justify-content:space-between"><span>Verktøy</span><span style="font-weight:400;opacity:.85">Brix til SG, alkohol, trykk og mer ›</span></a>
 <section>
   <h2>Bryggedager</h2>
   <div id="list"><p class="muted">Ingen bryggedager ennå.</p></div>
@@ -95,6 +96,7 @@ button.alt{background:#e7edf0;color:var(--ink)}
       if (!p || p.v !== 1 || !p.DATA || !p.DATA.id) { msg('Fant ikke en bryggedag i fila. Last ned bryggedagsfila på nytt fra batchen i bryggeloggen, eldre filer virker ikke i appen.'); return; }
       var id = String(p.DATA.id);
       localStorage.setItem('hgb-file-' + id, JSON.stringify(p));
+      if (p.DATA.wcf > 0.9 && p.DATA.wcf < 1.2) localStorage.setItem('hgb-wcf', String(p.DATA.wcf));
       var l = files().filter(function(x){ return x.id !== id; });
       l.push({ id:id, no:p.DATA.no, h1:plain(p.H1), sub:plain(p.SUB), added:Date.now() });
       saveFiles(l); msg('');

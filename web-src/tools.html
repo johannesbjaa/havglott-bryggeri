@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verktøy</title>
+<style>
+:root{--ink:#132029;--muted:#55636d;--line:#cfd8dd;--bg:#f3f6f7;--card:#fff;--acc:#c9431f;--sea:#2b5469}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#14303f;color:#fff;padding:14px 16px}
+header a{color:#f2d29b;text-decoration:none;font-size:15px}
+header h1{margin:6px 0 0;font-size:22px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+nav a{flex:none;padding:8px 12px;border-radius:999px;background:#e7edf0;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
+main{padding:12px;max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;scroll-margin-top:64px}
+h2{font-size:18px;margin:0 0 4px}
+p.h{margin:0 0 10px;color:var(--muted);font-size:14px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+input{font:inherit;font-size:20px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;width:100%;min-height:50px;color:var(--ink);background:#fff;font-variant-numeric:tabular-nums}
+input:focus{outline:2px solid var(--sea);outline-offset:1px}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+dt{color:var(--muted)}
+dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+dd.big{font-size:26px;color:var(--acc)}
+dl:empty{display:none}
+.wcf{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin-top:10px}
+.wcf input{width:90px;font-size:16px;min-height:40px;padding:6px 8px}
+</style>
+</head>
+<body>
+<header><a href="index.html" id="back">‹ Tilbake</a><h1>Verktøy</h1></header>
+<nav>
+  <a href="#brix">Brix og SG</a><a href="#refrac">Under gjæring</a><a href="#hydro">Hydrometer</a><a href="#abv">Alkohol</a>
+  <a href="#keg">Fat</a><a href="#prime">Flaske</a><a href="#dilute">Fortynning</a><a href="#strike">Slagvann</a>
+</nav>
+<main>
+<section id="brix" data-tool="brix">
+  <h2>Brix og SG</h2>
+  <p class="h">Før gjæring. Skriv inn det refraktometeret viser, eller SG for å se hva det skal vise.</p>
+  <div class="fields">
+    <label>Refraktometer (°Bx)<input data-in="bx" inputmode="decimal" placeholder="11,5"></label>
+    <label>SG<input data-in="sg" inputmode="decimal" placeholder="1,045"></label>
+  </div>
+  <dl data-out></dl>
+  <div class="wcf">Korreksjonsfaktor <input data-wcf inputmode="decimal"></div>
+</section>
+<section id="refrac" data-tool="refrac">
+  <h2>Refraktometer under og etter gjæring</h2>
+  <p class="h">Alkohol forstyrrer refraktometeret. Med start-Brix regnes den riktige graviteten ut.</p>
+  <div class="fields">
+    <label>Start (°Bx)<input data-in="ob" inputmode="decimal" placeholder="11,5"></label>
+    <label>Nå (°Bx)<input data-in="fb" inputmode="decimal" placeholder="6,0"></label>
+  </div>
+  <dl data-out></dl>
+  <div class="wcf">Korreksjonsfaktor <input data-wcf inputmode="decimal"></div>
+</section>
+<section id="hydro" data-tool="hydro">
+  <h2>Hydrometer og temperatur</h2>
+  <p class="h">Hydrometeret viser riktig bare ved temperaturen det er kalibrert for.</p>
+  <div class="fields">
+    <label>Avlest SG<input data-in="sg" inputmode="decimal" placeholder="1,040"></label>
+    <label>Prøvens temp (°C)<input data-in="t" inputmode="decimal" placeholder="30"></label>
+    <label>Kalibrert ved (°C)<input data-in="c" inputmode="decimal" value="20"></label>
+  </div>
+  <dl data-out></dl>
+</section>
+<section id="abv" data-tool="abv">
+  <h2>Alkohol</h2>
+  <div class="fields">
+    <label>OG<input data-in="og" inputmode="decimal" placeholder="1,048"></label>
+    <label>FG<input data-in="fg" inputmode="decimal" placeholder="1,010"></label>
+  </div>
+  <dl data-out></dl>
+</section>
+<section id="keg" data-tool="keg">
+  <h2>Karbonering på fat</h2>
+  <p class="h">Trykket på regulatoren for ønsket kullsyre ved fatets temperatur.</p>
+  <div class="fields">
+    <label>CO₂ (vol)<input data-in="v" inputmode="decimal" value="2,5"></label>
+    <label>Temperatur (°C)<input data-in="t" inputmode="decimal" value="4"></label>
+  </div>
+  <dl data-out></dl>
+</section>
+<section id="prime" data-tool="prime">
+  <h2>Sukker til flasking</h2>
+  <div class="fields">
+    <label>Øl (L)<input data-in="l" inputmode="decimal" value="20"></label>
+    <label>Mål CO₂ (vol)<input data-in="v" inputmode="decimal" value="2,4"></label>
+    <label>Høyeste gjæringstemp (°C)<input data-in="t" inputmode="decimal" value="18"></label>
+  </div>
+  <dl data-out></dl>
+</section>
+<section id="dilute" data-tool="dilute">
+  <h2>Fortynning og koking</h2>
+  <p class="h">Hvor mye vann som skal i, eller kokes bort, for å treffe ønsket gravitet.</p>
+  <div class="fields">
+    <label>Volum nå (L)<input data-in="v" inputmode="decimal" placeholder="24"></label>
+    <label>Gravitet nå<input data-in="g" inputmode="decimal" placeholder="1,052"></label>
+    <label>Ønsket gravitet<input data-in="t" inputmode="decimal" placeholder="1,049"></label>
+  </div>
+  <dl data-out></dl>
+</section>
+<section id="strike" data-tool="strike">
+  <h2>Slagtemperatur</h2>
+  <p class="h">Hvor varmt meskevannet må være før malten går oppi.</p>
+  <div class="fields">
+    <label>Malt (kg)<input data-in="kg" inputmode="decimal" placeholder="4,6"></label>
+    <label>Vann (L)<input data-in="l" inputmode="decimal" placeholder="17,2"></label>
+    <label>Malttemp (°C)<input data-in="g" inputmode="decimal" value="12"></label>
+    <label>Mesketemp (°C)<input data-in="m" inputmode="decimal" placeholder="66"></label>
+  </div>
+  <dl data-out></dl>
+</section>
+</main>
+<script>
+(function(){
+  // Same formulas as the brewing log
+  function num(v, d){ if (v === null || v === undefined || v === '') return d; var n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : d; }
+  function sgToPlato(sg){ return -616.868 + 1111.14*sg - 630.272*sg*sg + 135.997*sg*sg*sg; }
+  function platoToSg(p){ return 1 + p / (258.6 - (p / 258.2) * 227.1); }
+  function refracFG(ob, fb, wcf){ var o = ob / wcf, f = fb / wcf;
+    return 1 - 0.0044993*o + 0.0117741*f + 0.000275806*o*o - 0.00127169*f*f - 0.00000727999*o*o*o + 0.0000632929*f*f*f; }
+  function abvOf(og, fg){ return (og - fg) * 131.25; }
+  function hydroTempCorr(sg, tempC, calC){ var F = function(c){ return c * 9/5 + 32; }, f = function(t){ return 1.00130346 - 0.000134722124*t + 0.00000204052596*t*t - 0.00000000232820948*t*t*t; };
+    return sg * (f(F(tempC)) / f(F(calC))); }
+  function kegPressureBar(vol, tempC){ var T = tempC * 9/5 + 32;
+    return (-16.6999 - 0.0101059*T + 0.00116512*T*T + 0.173354*T*vol + 4.24267*vol - 0.0684226*vol*vol) * 0.0689476; }
+  function residualCO2(tempC){ var T = tempC * 9/5 + 32; return 3.0378 - 0.050062*T + 0.00026555*T*T; }
+  function strikeTemp(r, target, grain){ return r > 0 ? (0.41 / r) * (target - grain) + target : target; }
+  function fmt(v, d){ return isFinite(v) ? v.toFixed(d).replace('.', ',') : '–'; }
+  function sg3(v){ return isFinite(v) ? v.toFixed(3).replace('.', ',') : '–'; }
+  // Accept 1048 or 48 as 1,048 when someone skips the comma
+  function sgIn(v){ var n = num(v, NaN); if (!isFinite(n)) return NaN; if (n >= 1000) return n / 1000; if (n > 1.2 && n < 200) return 1 + n / 1000; return n; }
+
+  var wcf = num(localStorage.getItem('hgb-wcf'), 1.04);
+  function setWcf(v){ wcf = v; try { localStorage.setItem('hgb-wcf', String(v)); } catch (e) {} document.querySelectorAll('[data-wcf]').forEach(function(i){ if (document.activeElement !== i) i.value = fmt(v, 2); }); }
+  setWcf(wcf);
+
+  function q(card, k){ return card.querySelector('[data-in="' + k + '"]'); }
+  function kv(card, rows){ card.querySelector('[data-out]').innerHTML = rows.map(function(r){ return '<dt>' + r[0] + '</dt><dd' + (r[2] ? ' class="big"' : '') + '>' + r[1] + '</dd>'; }).join(''); }
+  function run(card, src){
+    var g = function(k){ return num(q(card, k).value, NaN); };
+    switch (card.dataset.tool) {
+      case 'brix': {
+        var bxI = q(card, 'bx'), sgI = q(card, 'sg'), sg, bx;
+        if (src === sgI) { sg = sgIn(sgI.value); bx = sgToPlato(sg) * wcf; if (isFinite(bx)) bxI.value = fmt(bx, 1); else bxI.value = ''; }
+        else { bx = num(bxI.value, NaN); sg = platoToSg(bx / wcf); if (src === bxI || src === 'wcf') sgI.value = isFinite(sg) && bxI.value !== '' ? sg3(sg) : ''; }
+        if (bxI.value === '' && sgI.value === '') { kv(card, []); break; }
+        kv(card, [['SG', sg3(sg), 1], ['Plato', fmt(sgToPlato(sg), 1) + ' °P']]); break; }
+      case 'refrac': {
+        if (q(card, 'ob').value === '' || q(card, 'fb').value === '') { kv(card, []); break; }
+        var og = platoToSg(g('ob') / wcf), fg = refracFG(g('ob'), g('fb'), wcf);
+        kv(card, [['Gravitet nå', sg3(fg), 1], ['OG', sg3(og)], ['Alkohol', fmt(abvOf(og, fg), 1) + ' %'], ['Forgjæring', fmt((og - fg) / (og - 1) * 100, 0) + ' %']]); break; }
+      case 'hydro': {
+        if (q(card, 'sg').value === '' || q(card, 't').value === '') { kv(card, []); break; }
+        kv(card, [['Riktig SG', sg3(hydroTempCorr(sgIn(q(card, 'sg').value), g('t'), g('c'))), 1]]); break; }
+      case 'abv': {
+        var o = sgIn(q(card, 'og').value), f = sgIn(q(card, 'fg').value);
+        if (!isFinite(o) || !isFinite(f)) { kv(card, []); break; }
+        kv(card, [['Alkohol', fmt(abvOf(o, f), 1) + ' %', 1], ['Forgjæring', fmt((o - f) / (o - 1) * 100, 0) + ' %']]); break; }
+      case 'keg': { var b = kegPressureBar(g('v'), g('t')); kv(card, [['Trykk', fmt(b, 2) + ' bar', 1], ['I psi', fmt(b / 0.0689476, 1) + ' psi']]); break; }
+      case 'prime': { var add = Math.max(0, g('v') - residualCO2(g('t')));
+        kv(card, [['Rørsukker', fmt(add * 4.0 * g('l'), 0) + ' g', 1], ['Per liter', fmt(add * 4.0, 1) + ' g'], ['Druesukker', fmt(add * 4.4 * g('l'), 0) + ' g'], ['Kullsyre igjen i ølet', fmt(residualCO2(g('t')), 2) + ' vol']]); break; }
+      case 'dilute': {
+        var v = g('v'), p = (sgIn(q(card, 'g').value) - 1) * 1000, t = (sgIn(q(card, 't').value) - 1) * 1000;
+        if (!(v > 0 && p > 0 && t > 0)) { kv(card, []); break; }
+        var nv = v * p / t;
+        kv(card, nv >= v ? [['Tilsett vann', fmt(nv - v, 1) + ' L', 1], ['Nytt volum', fmt(nv, 1) + ' L']] : [['Kok bort', fmt(v - nv, 1) + ' L', 1], ['Nytt volum', fmt(nv, 1) + ' L']]); break; }
+      case 'strike': {
+        if (!(g('kg') > 0 && g('l') > 0 && isFinite(g('m')))) { kv(card, []); break; }
+        kv(card, [['Slagtemperatur', fmt(strikeTemp(g('l') / g('kg'), g('m'), g('g')), 1) + ' °C', 1], ['Forhold', fmt(g('l') / g('kg'), 2) + ' L/kg']]); break; }
+    }
+  }
+  var cards = document.querySelectorAll('[data-tool]');
+  cards.forEach(function(c){ run(c); });
+  document.addEventListener('input', function(e){
+    if (e.target.hasAttribute('data-wcf')) { var v = num(e.target.value, NaN); if (v > 0.9 && v < 1.2) { setWcf(v); cards.forEach(function(c){ run(c, 'wcf'); }); } return; }
+    var card = e.target.closest('[data-tool]'); if (card) run(card, e.target);
+  });
+  document.getElementById('back').addEventListener('click', function(e){ if (history.length > 1) { e.preventDefault(); history.back(); } });
+})();
+</script>
+</body>
+</html>

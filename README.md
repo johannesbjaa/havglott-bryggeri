@@ -18,10 +18,15 @@ En ny versjon installeres på samme måte, over den gamle. Det dere har krysset 
 2. I appen: trykk «Åpne bryggedagsfil» og velg fila fra Nedlastinger.
 3. Når dere er ferdige: trykk «Kopier resultat» eller «Del resultat», og lim det inn på batchen i bryggeloggen.
 
+## Verktøy
+
+Knappen «Verktøy» på startsiden og øverst i bryggearket åpner kalkulatorene: Brix og SG begge veier, refraktometer under gjæring, hydrometer og temperatur, alkohol, trykk på fat, sukker til flasking, fortynning og slagtemperatur. Korreksjonsfaktoren for refraktometeret hentes fra bryggedagsfila og kan endres der.
+
 ## Slik er den bygget
 
 - `web-src/bryggedag-mal.html` er den samme malen som bryggeloggen bruker for bryggedagsfila. Endres malen der, må den kopieres hit også.
 - `web-src/index.html` er startsiden med listen over bryggedager og alarmtesten.
+- `web-src/tools.html` er verktøysiden. Formlene er de samme som i bryggeloggen.
 - `scripts/build-web.mjs` lager `www/` med `brew.html` og Capacitor-skriptene.
 - `android/` er Capacitor-prosjektet. Alarmlyden ligger i `android/app/src/main/res/raw/alarm.wav`.
 - GitHub Actions bygger APK-en ved hvert push til `main` og legger den ut som release.
