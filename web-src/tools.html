@@ -4,24 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Verktøy</title>
+<script>(function(){var t;try{t=localStorage.getItem('hgb-theme')}catch(e){}t=t||/*default-theme*/'dark';if(t!=='auto')document.documentElement.setAttribute('data-theme',t)})()</script>
 <style>
-:root{--ink:#132029;--muted:#55636d;--line:#cfd8dd;--bg:#f3f6f7;--card:#fff;--acc:#c9431f;--sea:#2b5469}
+:root{--ink:#132029;--muted:#55636d;--line:#cfd8dd;--bg:#f3f6f7;--card:#fff;--acc:#c9431f;--acc-ink:#fff;--sea:#2b5469;--soft:#fde4d6;--chip:#e7edf0;--field:#fff;--head:#14303f;--head-sub:#cfdde5;--gold:#f2d29b;--ok:#1f7a3a;--flash:#f8b89f;color-scheme:light;accent-color:var(--acc)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ink:#e5ecef;--muted:#92a3ad;--line:#263846;--bg:#0b141a;--card:#121f27;--acc:#f36a43;--acc-ink:#1a0904;--sea:#2f6680;--soft:#3b1d12;--chip:#182a34;--field:#0b141a;--head:#102530;--head-sub:#a9bfcb;--gold:#f2d29b;--ok:#6cc47a;--flash:#5a2a18;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#e5ecef;--muted:#92a3ad;--line:#263846;--bg:#0b141a;--card:#121f27;--acc:#f36a43;--acc-ink:#1a0904;--sea:#2f6680;--soft:#3b1d12;--chip:#182a34;--field:#0b141a;--head:#102530;--head-sub:#a9bfcb;--gold:#f2d29b;--ok:#6cc47a;--flash:#5a2a18;color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:#14303f;color:#fff;padding:14px 16px}
-header a{color:#f2d29b;text-decoration:none;font-size:15px}
+header{background:var(--head);color:#fff;padding:14px 16px}
+header a{color:var(--gold);text-decoration:none;font-size:15px}
 header h1{margin:6px 0 0;font-size:22px}
-nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
-nav a{flex:none;padding:8px 12px;border-radius:999px;background:#e7edf0;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+nav a{flex:none;padding:8px 12px;border-radius:999px;background:var(--chip);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
 main{padding:12px;max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;scroll-margin-top:64px}
 h2{font-size:18px;margin:0 0 4px}
 p.h{margin:0 0 10px;color:var(--muted);font-size:14px}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
-select{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;width:100%;min-height:50px;color:var(--ink);background:#fff}
-input{font:inherit;font-size:20px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;width:100%;min-height:50px;color:var(--ink);background:#fff;font-variant-numeric:tabular-nums}
+select{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;width:100%;min-height:50px;color:var(--ink);background:var(--field)}
+input{font:inherit;font-size:20px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;width:100%;min-height:50px;color:var(--ink);background:var(--field);font-variant-numeric:tabular-nums}
 input:focus{outline:2px solid var(--sea);outline-offset:1px}
 dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line)}
 dt{color:var(--muted)}
@@ -29,6 +32,7 @@ dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
 dd.big{font-size:26px;color:var(--acc)}
 dl:empty{display:none}
 .wcf{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin-top:10px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:8px 12px 24px}
 .wcf input{width:90px;font-size:16px;min-height:40px;padding:6px 8px}
 </style>
 </head>
@@ -119,6 +123,11 @@ dl:empty{display:none}
   <dl data-out></dl>
 </section>
 </main>
+<footer id="ver"></footer>
+<script src="version.js"></script>
+<script>
+document.getElementById('ver').textContent = 'Havgløtt Bryggedag ' + (window.HGB_VERSION ? 'versjon ' + window.HGB_VERSION : '');
+</script>
 <script>
 (function(){
   // Same formulas as the brewing log

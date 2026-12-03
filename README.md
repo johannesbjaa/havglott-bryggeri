@@ -10,7 +10,9 @@ Android-app for bryggedagen til Havgløtt Bryggeri. Appen viser bryggearket fra 
 3. Åpne appen og tillat varsler.
 4. Trykk «Test alarm om 10 sekunder», lås telefonen og hør etter.
 
-En ny versjon installeres på samme måte, over den gamle. Det dere har krysset av og målt, blir liggende.
+En ny versjon installeres på samme måte, over den gamle. Det dere har krysset av og målt, blir liggende. Versjonsnummeret står øverst på startsiden, og appen sier fra når det finnes en nyere versjon her.
+
+Appen er mørk som standard. Under «Utseende» nederst på startsiden kan dere velge lys, eller at den følger telefonen.
 
 ## Bruke den på bryggedagen
 
@@ -20,7 +22,7 @@ En ny versjon installeres på samme måte, over den gamle. Det dere har krysset 
 
 ## Verktøy
 
-Knappen «Verktøy» på startsiden og øverst i bryggearket åpner kalkulatorene: Brix og SG begge veier, refraktometer under gjæring, hydrometer og temperatur, alkohol, trykk på fat, sukker til flasking, fortynning og slagtemperatur. Korreksjonsfaktoren for refraktometeret hentes fra bryggedagsfila og kan endres der.
+Knappen «Verktøy» på startsiden og øverst i bryggearket åpner kalkulatorene: Brix og SG begge veier, refraktometer under gjæring, hydrometer og temperatur, alkohol, trykk på fat, sukker til flasking, fortynning og slagtemperatur. Trykk på fat og sukker til flasking har en liste med ølstiler som fyller inn vanlig CO₂-mengde for stilen. Korreksjonsfaktoren for refraktometeret hentes fra bryggedagsfila og kan endres der.
 
 ## Slik er den bygget
 

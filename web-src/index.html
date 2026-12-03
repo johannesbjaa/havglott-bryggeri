@@ -4,13 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Havgløtt Bryggedag</title>
+<script>(function(){var t;try{t=localStorage.getItem('hgb-theme')}catch(e){}t=t||/*default-theme*/'dark';if(t!=='auto')document.documentElement.setAttribute('data-theme',t)})()</script>
 <style>
-:root{--ink:#132029;--muted:#55636d;--line:#cfd8dd;--bg:#f3f6f7;--card:#fff;--acc:#c9431f;--sea:#2b5469}
+:root{--ink:#132029;--muted:#55636d;--line:#cfd8dd;--bg:#f3f6f7;--card:#fff;--acc:#c9431f;--acc-ink:#fff;--sea:#2b5469;--soft:#fde4d6;--chip:#e7edf0;--field:#fff;--head:#14303f;--head-sub:#cfdde5;--gold:#f2d29b;--ok:#1f7a3a;--flash:#f8b89f;color-scheme:light;accent-color:var(--acc)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ink:#e5ecef;--muted:#92a3ad;--line:#263846;--bg:#0b141a;--card:#121f27;--acc:#f36a43;--acc-ink:#1a0904;--sea:#2f6680;--soft:#3b1d12;--chip:#182a34;--field:#0b141a;--head:#102530;--head-sub:#a9bfcb;--gold:#f2d29b;--ok:#6cc47a;--flash:#5a2a18;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#e5ecef;--muted:#92a3ad;--line:#263846;--bg:#0b141a;--card:#121f27;--acc:#f36a43;--acc-ink:#1a0904;--sea:#2f6680;--soft:#3b1d12;--chip:#182a34;--field:#0b141a;--head:#102530;--head-sub:#a9bfcb;--gold:#f2d29b;--ok:#6cc47a;--flash:#5a2a18;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:#14303f;color:#fff;padding:16px;display:flex;gap:14px;align-items:center}
-header img{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #f2d29b}
-header .b{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#f2d29b}
+header{background:var(--head);color:#fff;padding:16px;display:flex;gap:14px;align-items:center}
+header img{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--gold)}
+header .b{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+header .v{font-size:13px;color:var(--head-sub);margin-top:2px}
 header h1{margin:2px 0 0;font-size:22px;line-height:1.2}
 main{padding:12px;max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
@@ -19,21 +23,31 @@ p{margin:0 0 8px}
 .muted{color:var(--muted);font-size:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 button,.btn{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 16px;background:var(--sea);color:#fff;min-height:48px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-.btn.go,button.go{background:var(--acc)}
-button.alt{background:#e7edf0;color:var(--ink)}
+.btn.go,button.go{background:var(--acc);color:var(--acc-ink)}
+button.alt{background:var(--chip);color:var(--ink)}
 .brew{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
 .brew:last-child{border-bottom:0}
 .brew strong{display:block}
-.ok{color:#1f7a3a;font-weight:600}
+.ok{color:var(--ok);font-weight:600}
 .bad{color:var(--acc);font-weight:600}
 .status{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin-bottom:10px}
 [hidden]{display:none!important}
-#msg{display:none;background:#fde4d6;border-radius:8px;padding:10px;margin-top:10px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;background:var(--chip);color:var(--ink);padding:10px 8px}
+.seg button[aria-pressed="true"]{background:var(--sea);color:#fff}
+.upd{background:var(--soft);border-color:var(--acc)}
+#msg{display:none;background:var(--soft);border-radius:8px;padding:10px;margin-top:10px}
 </style>
 </head>
 <body>
-<header><img src="img/logo.jpg" alt=""><div><div class="b">Havgløtt Bryggeri</div><h1>Bryggedag</h1></div></header>
+<header><img src="img/logo.jpg" alt=""><div><div class="b">Havgløtt Bryggeri</div><h1>Bryggedag</h1><div class="v" id="hver"></div></div></header>
 <main>
+<section class="upd" id="upd" hidden>
+  <h2>Ny versjon er klar</h2>
+  <p id="updTxt"></p>
+  <div class="row"><a class="btn go" href="https://github.com/johannesbjaa/havglott-bryggeri/releases/latest/download/havglott-bryggedag.apk" style="text-decoration:none">Last ned</a></div>
+  <p class="muted" style="margin-top:10px">Åpne fila fra Nedlastinger og installer over den gamle. Bryggedagene blir liggende.</p>
+</section>
 <a class="btn" href="tools.html" style="text-decoration:none;justify-content:space-between"><span>Verktøy</span><span style="font-weight:400;opacity:.85">Brix til SG, alkohol, trykk og mer ›</span></a>
 <section>
   <h2>Bryggedager</h2>
@@ -52,7 +66,15 @@ button.alt{background:#e7edf0;color:var(--ink)}
   <h2>Bryggeloggen</h2>
   <p class="muted">Oppskrifter, batcher, lager og statistikk ligger i bryggeloggen. Åpne den i Chrome, trykk på menyen med tre prikker og velg «Legg til på startsiden». Da får den et eget ikon og åpner seg uten Claude-appen.</p>
 </section>
+<section>
+  <h2>Om appen</h2>
+  <div class="status"><span>Denne versjonen</span><strong id="ver">–</strong><span>Nyeste versjon</span><span id="latest">Sjekker …</span></div>
+  <div class="row"><button class="alt" id="bChk">Se etter oppdatering</button></div>
+  <h2 style="margin-top:16px">Utseende</h2>
+  <div class="seg" id="theme"><button data-t="dark">Mørk</button><button data-t="light">Lys</button><button data-t="auto">Som telefonen</button></div>
+</section>
 </main>
+<script src="version.js"></script>
 <script src="vendor/capacitor.js"></script>
 <script src="vendor/local-notifications.js"></script>
 <script>
@@ -131,6 +153,41 @@ button.alt{background:#e7edf0;color:var(--ink)}
       .then(function(){ $('bTest').textContent = 'Lås telefonen nå'; setTimeout(function(){ $('bTest').textContent = 'Test alarm om 10 sekunder'; }, 12000); })
       .catch(function(e){ alert('Kunne ikke sette alarmen: ' + (e && e.message ? e.message : e)); });
   });
+
+  // Version and update check against the latest GitHub release (tag v1.0.N)
+  var VER = window.HGB_VERSION || '', REPO = 'https://api.github.com/repos/johannesbjaa/havglott-bryggeri/releases/latest';
+  $('ver').textContent = VER || 'ukjent'; $('hver').textContent = VER ? 'Versjon ' + VER : '';
+  function parts(v){ return String(v || '').replace(/^v/, '').split('.').map(function(x){ return parseInt(x, 10) || 0; }); }
+  function newer(a, b){ var x = parts(a), y = parts(b); for (var i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
+  function showLatest(tag){
+    var v = String(tag || '').replace(/^v/, ''), upd = /^\d+\.\d+\.\d+$/.test(VER) && newer(v, VER);
+    $('latest').textContent = v ? (upd ? v : v + ', du er oppdatert') : '–';
+    $('latest').className = upd ? 'bad' : (v ? 'ok' : '');
+    $('upd').hidden = !upd;
+    if (upd) $('updTxt').textContent = 'Versjon ' + v + ' er ute. Du har ' + VER + '.';
+  }
+  function checkUpdate(force){
+    var c = null; try { c = JSON.parse(localStorage.getItem('hgb-upd')); } catch (e) {}
+    if (!force && c && c.tag && Date.now() - c.at < 3600000) { showLatest(c.tag); return; }
+    $('latest').textContent = 'Sjekker …'; $('latest').className = '';
+    fetch(REPO, { headers:{ Accept:'application/vnd.github+json' }, cache:'no-store' })
+      .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(d){ localStorage.setItem('hgb-upd', JSON.stringify({ at:Date.now(), tag:d.tag_name })); showLatest(d.tag_name); })
+      .catch(function(){ if (c && c.tag) showLatest(c.tag); else { $('latest').textContent = 'Fikk ikke sjekket, uten nett?'; $('latest').className = ''; } });
+  }
+  $('bChk').addEventListener('click', function(){ checkUpdate(true); });
+  checkUpdate(false);
+
+  // Theme: dark by default, light, or follow the phone
+  function curTheme(){ try { return localStorage.getItem('hgb-theme') || 'dark'; } catch (e) { return 'dark'; } }
+  function paintTheme(){ var t = curTheme(); [].forEach.call($('theme').querySelectorAll('button'), function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-t') === t)); }); }
+  $('theme').addEventListener('click', function(e){
+    var b = e.target.closest('[data-t]'); if (!b) return;
+    var t = b.getAttribute('data-t'); try { localStorage.setItem('hgb-theme', t); } catch (x) {}
+    if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
+    paintTheme();
+  });
+  paintTheme();
 
   render();
 })();

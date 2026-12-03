@@ -13,6 +13,11 @@ rmSync(www, { recursive: true, force: true });
 mkdirSync(join(www, 'vendor'), { recursive: true });
 mkdirSync(join(www, 'img'), { recursive: true });
 
+// Same number as the Android versionName in android/app/build.gradle and the release tag.
+const run = process.env.GITHUB_RUN_NUMBER;
+const version = run ? '1.0.' + run : 'utvikling';
+writeFileSync(join(www, 'version.js'), 'window.HGB_VERSION = ' + JSON.stringify(version) + ';\n');
+
 copyFileSync(join(root, 'web-src/index.html'), join(www, 'index.html'));
 copyFileSync(join(root, 'web-src/tools.html'), join(www, 'tools.html'));
 copyFileSync(join(root, 'web-src/logo.jpg'), join(www, 'img/logo.jpg'));
@@ -29,6 +34,10 @@ for (const [to, from] of Object.entries(vendor)) {
 
 let t = readFileSync(join(root, 'web-src/bryggedag-mal.html'), 'utf8');
 const must = (needle) => { if (!t.includes(needle)) throw new Error('Fant ikke i malen: ' + needle); };
+
+// In the app the brew page is dark unless the user picked something else on the home screen.
+must("/*default-theme*/'auto'");
+t = t.replace("/*default-theme*/'auto'", "/*default-theme*/'dark'");
 
 must('<title>__TITLE__</title>');
 t = t.replace('<title>__TITLE__</title>', '<title>Bryggedag</title>');
@@ -66,7 +75,7 @@ if (/__[A-Z_]+__/.test(t)) throw new Error('Plassholder igjen i malen: ' + t.mat
 
 // A way back to the list at the top of the page.
 must('<header>');
-t = t.replace('<header>', '<header><div style="display:flex;justify-content:space-between;margin-bottom:6px"><a href="index.html" style="color:#f2d29b;font-size:15px;text-decoration:none">‹ Alle bryggedager</a><a href="tools.html" style="color:#f2d29b;font-size:15px;text-decoration:none">Verktøy ›</a></div>');
+t = t.replace('<header>', '<header><div style="display:flex;justify-content:space-between;margin-bottom:6px"><a href="index.html" style="color:var(--gold);font-size:15px;text-decoration:none">‹ Alle bryggedager</a><a href="tools.html" style="color:var(--gold);font-size:15px;text-decoration:none">Verktøy ›</a></div>');
 
 writeFileSync(join(www, 'brew.html'), t);
-console.log('www/ bygget');
+console.log('www/ bygget, versjon ' + version);
