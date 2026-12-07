@@ -20,6 +20,8 @@ writeFileSync(join(www, 'version.js'), 'window.HGB_VERSION = ' + JSON.stringify(
 
 copyFileSync(join(root, 'web-src/index.html'), join(www, 'index.html'));
 copyFileSync(join(root, 'web-src/tools.html'), join(www, 'tools.html'));
+// The page the app shows when the log on the PC can't be reached (capacitor.config.json server.errorPath)
+copyFileSync(join(root, 'web-src/offline.html'), join(www, 'offline.html'));
 copyFileSync(join(root, 'web-src/logo.jpg'), join(www, 'img/logo.jpg'));
 const vendor = {
   'capacitor.js': 'node_modules/@capacitor/core/dist/capacitor.js',

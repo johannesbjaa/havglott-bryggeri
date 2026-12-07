@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uten kontakt</title>
+<!-- Shown by the app (Capacitor server.errorPath) when the log on the PC can't be loaded and the phone has no
+     saved copy of it yet. Served from inside the app, so it can't fetch anything; everything is inline. -->
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#14303f;color:#f3ead8;
+    font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px;box-sizing:border-box}
+  main{max-width:420px}
+  h1{font-size:26px;margin:0 0 10px;color:#e8b04a}
+  p{margin:0 0 14px;color:#cfd8dc}
+  ol{margin:0 0 20px;padding-left:22px;color:#cfd8dc}
+  li{margin-bottom:6px}
+  button{font:inherit;font-weight:600;background:#c9431f;color:#fff;border:0;border-radius:10px;padding:12px 22px;width:100%}
+  .small{font-size:14px;color:#90a4ae;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Får ikke kontakt med bryggeloggen</h1>
+  <p>Appen henter bryggeloggen fra PC-en hjemme, og telefonen har ikke en lagret kopi ennå.</p>
+  <ol>
+    <li>Sjekk at <strong>Tailscale</strong> er slått på.</li>
+    <li>Sjekk at telefonen har nett.</li>
+    <li>Sjekk at PC-en er på.</li>
+  </ol>
+  <button id="retry">Prøv igjen</button>
+  <p class="small">Når loggen har vært åpnet én gang med nett, åpner den også uten nett etterpå, med det som sist ble hentet.</p>
+</main>
+<script>
+  document.getElementById('retry').onclick = function(){ location.replace('/'); };
+  window.addEventListener('online', function(){ location.replace('/'); });
+</script>
+</body>
+</html>
