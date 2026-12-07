@@ -16,9 +16,13 @@ Appen er mørk som standard. Under «Utseende» nederst på startsiden kan dere 
 
 ## Bruke den på bryggedagen
 
-1. I bryggeloggen: åpne batchen og trykk «Last ned bryggedagsfil».
-2. I appen: trykk «Åpne bryggedagsfil» og velg fila fra Nedlastinger.
-3. Når dere er ferdige: trykk «Kopier resultat» eller «Del resultat», og lim det inn på batchen i bryggeloggen.
+Bryggeloggen kjører på PC-en (repoet `havglott-bryggelogg`), og telefonen når den gjennom Tailscale. Slå på Tailscale på telefonen.
+
+1. I appen: trykk «Hent fra bryggeloggen» og velg batchen. Planlagte batcher ligger der av seg selv.
+2. Avkrysning, tidtakere, målinger og notater deles live med bryggeloggen og den andre telefonen (Even bruker bryggedagssiden i nettleseren på iPhone). Uten nett lagres alt i appen og sendes når nettet er tilbake.
+3. Adressen til bryggeloggen står nederst på startsiden og kan endres der.
+
+Helt uten nett virker det gamle også: «Last ned bryggedagsfil» på batchen, «Åpne bryggedagsfil» i appen, og «Kopier resultat» tilbake.
 
 ## Verktøy
 
@@ -26,7 +30,7 @@ Knappen «Verktøy» på startsiden og øverst i bryggearket åpner kalkulatoren
 
 ## Slik er den bygget
 
-- `web-src/bryggedag-mal.html` er den samme malen som bryggeloggen bruker for bryggedagsfila. Endres malen der, må den kopieres hit også.
+- `web-src/bryggedag-mal.html` er den samme malen som bryggeloggen bruker. Den endres i `havglott-bryggelogg` og kopieres hit med `npm run sync-template` der.
 - `web-src/index.html` er startsiden med listen over bryggedager og alarmtesten.
 - `web-src/tools.html` er verktøysiden. Formlene er de samme som i bryggeloggen.
 - `scripts/build-web.mjs` lager `www/` med `brew.html` og Capacitor-skriptene.

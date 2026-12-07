@@ -16,9 +16,9 @@ header .b{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var
 header h1{margin:2px 0 2px;font-size:22px;line-height:1.2}
 header .s{font-size:14px;color:var(--head-sub)}
 main{padding:12px;max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
-section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-wrap:anywhere}
 h2{font-size:18px;margin:0 0 8px}
-.kv{display:grid;grid-template-columns:1fr auto;gap:5px 12px}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px}
 .kv span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .timer{font:700 42px/1.1 ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -36,8 +36,11 @@ label.step{flex-direction:row;font-size:16px;color:var(--ink);font-weight:400}
 .add.past{color:var(--muted)}
 label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:600}
 input[type=text],textarea,select{font:inherit;font-size:17px;padding:10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--field);width:100%}
-select{width:auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+select{width:auto;max-width:100%}
+.row > input{min-width:0;flex:1}
+.add > span:first-child{min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:10px}
+.grid > label{min-width:0}
 .js-only{display:none}
 .js .js-only{display:block}
 .js .no-js{display:none}
@@ -51,11 +54,17 @@ ul{margin:4px 0;padding-left:20px}
 .alarm[hidden]{display:none}
 .alarm button{background:#fff;color:#b3261e;flex:none}
 @media (prefers-reduced-motion: reduce){.flash{animation:none}}
+.live{font-size:14px;padding:9px 12px;border-radius:8px;background:var(--chip);color:var(--ink);display:flex;gap:8px;align-items:center}
+.live::before{content:"";width:10px;height:10px;border-radius:50%;flex:none;background:var(--muted)}
+.live.on::before{background:var(--ok)}
+.live.off::before{background:var(--acc)}
+.live[hidden]{display:none}
 </style>
 </head>
 <body>
 <header><div class="b">__BREWERY__</div><h1>__H1__</h1><div class="s">__SUB__</div></header>
 <main>
+<div class="live js-only" id="live" hidden></div>
 <section class="no-js"><strong>Tidtakere og lagring er av.</strong> Fila er åpnet uten JavaScript, for eksempel i forhåndsvisningen i Filer-appen på iPhone. Bryggearket under kan brukes som det er. Bruk Android-telefonen til tidtakere og målinger, eller tidtakeren i Klokke-appen.</section>
 <section><h2>Mål for bryggedagen</h2><div class="kv">__TARGETS__</div></section>
 <p class="muted js-only" style="margin:0">Skru opp medievolumet. Alarmen ringer til dere trykker Stopp alarm, og skjermen holdes på mens en tidtaker går.</p>
@@ -68,6 +77,7 @@ ul{margin:4px 0;padding-left:20px}
 <section><h2>Notater</h2><textarea id="notes" placeholder="Avvik, tips til neste gang"></textarea></section>
 <section class="js-only"><h2>Når dere er ferdige</h2>
 <p class="muted" style="margin-top:0">Kopier resultatet eller lagre det som fil. Hjemme åpner dere batchen i appen og bruker Les inn under Bryggedag uten nett. Målingene, avkryssingen og notatene blir lagt inn.</p>
+<p class="muted" id="liveDone" hidden>Alt dere gjør her deles live med bryggeloggen, så dette trengs bare hvis dere har vært uten nett hele dagen.</p>
 <p class="muted" id="persistNote" style="display:none">Denne nettleseren lagrer ikke underveis. Ikke lukk siden før resultatet er kopiert.</p>
 <div class="row"><button id="bCopy">Kopier resultat</button><button class="alt" id="bSave">Lagre som fil</button></div>
 <textarea id="res" readonly style="margin-top:10px"></textarea></section>
@@ -105,15 +115,15 @@ __REST__
         st.m[p[0]] = st.m[p[0]] || {}; st.m[p[0]][p[1]] = el.value;
         var u = document.querySelector('[data-m="' + p[0] + '.u"]'); if (u) st.m[p[0]].u = u.value;
       } else st.m[p[0]] = el.value;
-      save(); calc();
+      save(); calc(); push({ meas: measPatch(p[0]) });
     });
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-k]'), function(cb){
     var k = cb.getAttribute('data-k'), row = cb.parentNode;
     cb.checked = !!st.checks[k]; row.classList.toggle('done', cb.checked);
-    cb.addEventListener('change', function(){ st.checks[k] = cb.checked; row.classList.toggle('done', cb.checked); save(); });
+    cb.addEventListener('change', function(){ st.checks[k] = cb.checked; row.classList.toggle('done', cb.checked); save(); var c = {}; c[k] = cb.checked; push({ checks: c }); });
   });
-  var notes = $('notes'); notes.value = st.notes || ''; notes.addEventListener('input', function(){ st.notes = notes.value; save(); });
+  var notes = $('notes'); notes.value = st.notes || ''; notes.addEventListener('input', function(){ st.notes = notes.value; save(); push({ dayNotes: notes.value }); });
 
   var ac = null;
   function unlock(){ try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} }
@@ -140,17 +150,19 @@ __REST__
     if (on && !wl && navigator.wakeLock && document.visibilityState === 'visible') { wl = 'pending'; navigator.wakeLock.request('screen').then(function(l){ wl = l; l.addEventListener('release', function(){ wl = null; }); }).catch(function(){ wl = null; }); }
     if (!on && wl && wl.release) { wl.release(); wl = null; }
   }
+  var lbls = [];
+  function clearAlerts(key){ for (var a in st.alerted) if ((key === 'mashStart' ? /^(m|h)/ : /^a/).test(a) || a === (key === 'mashStart' ? 'mdone' : 'bdone')) delete st.alerted[a]; }
   function timerBtn(id, key, label){
     var b = $(id);
     function lbl(){ b.textContent = st.timers[key] ? 'Nullstill' : label; b.className = st.timers[key] ? 'alt' : 'go'; }
-    lbl();
+    lbl(); lbls.push(lbl);
     b.addEventListener('click', function(){
-      unlock();
-      if (st.timers[key]) { if (!confirm('Nullstille tidtakeren?')) return; delete st.timers[key];
-        if (key === 'mashStart') for (var k in st.timers) if (/^mashStep/.test(k)) delete st.timers[k];
-        for (var a in st.alerted) if ((key === 'mashStart' ? /^(m|h)/ : /^a/).test(a) || a === (key === 'mashStart' ? 'mdone' : 'bdone')) delete st.alerted[a]; }
-      else st.timers[key] = Date.now();
-      lbl(); save(); tick();
+      unlock(); var t = {};
+      if (st.timers[key]) { if (!confirm('Nullstille tidtakeren?')) return; delete st.timers[key]; t[key] = null;
+        if (key === 'mashStart') for (var k in st.timers) if (/^mashStep/.test(k)) { delete st.timers[k]; t[k] = null; }
+        clearAlerts(key); }
+      else { st.timers[key] = Date.now(); t[key] = st.timers[key]; }
+      lbl(); save(); tick(); push({ timers: t });
     });
   }
   timerBtn('bM', 'mashStart', 'Start mesk'); timerBtn('bB', 'boilStart', 'Start kok');
@@ -167,7 +179,7 @@ __REST__
   }
   $('bMn').addEventListener('click', function(){
     unlock(); var ms = mstate(Date.now());
-    if (ms && ms.phase === 'heat') { st.timers[mkey(ms.i)] = Date.now(); save(); tick(); }
+    if (ms && ms.phase === 'heat') { st.timers[mkey(ms.i)] = Date.now(); save(); tick(); var t = {}; t[mkey(ms.i)] = st.timers[mkey(ms.i)]; push({ timers: t }); }
   });
   $('adds').innerHTML = D.adds.map(function(a, i){ return '<div class="add" id="ad' + i + '"><span>' + esc(a.what) + '</span><span id="adt' + i + '"></span></div>'; }).join('');
 
@@ -254,6 +266,84 @@ __REST__
     catch (e) { alert('Kunne ikke lagre fila. Bruk Kopier resultat i stedet.'); }
   });
   try { localStorage.setItem(KEY + '-test', '1'); localStorage.removeItem(KEY + '-test'); } catch (e) { persist = false; $('persistNote').style.display = 'block'; }
+  // Live: checkmarks, measurements, timers and notes are shared with the brewing log and the other phone.
+  // Changes made without a connection wait in a queue and are sent when the network is back.
+  // Only when the page comes from our server (HGB_LIVE) or the Android app knows the server address.
+  function push(patch){
+    if (!LIVE) return;
+    dmerge(live.pend, JSON.parse(JSON.stringify(patch))); keepPend();
+    clearTimeout(live.t); live.t = setTimeout(flush, 500); liveShow();
+  }
+  function dmerge(a, b){ for (var k in b) { var v = b[k]; if (v && typeof v === 'object' && !Array.isArray(v) && a[k] && typeof a[k] === 'object') dmerge(a[k], v); else a[k] = v; } return a; }
+  function keepPend(){ try { localStorage.setItem(KEY + '-pending', JSON.stringify(live.pend)); } catch (e) {} }
+  function nOrEmpty(v){ var n = num(v); return isFinite(n) ? n : ''; }
+  function measPatch(k){ var o = {}, v = st.m[k]; o[k] = v && typeof v === 'object' ? { v:nOrEmpty(v.v), u:v.u === 'sg' ? 'sg' : 'brix' } : nOrEmpty(v); return o; }
+  function flush(){
+    if (!LIVE || live.busy || !Object.keys(live.pend).length) return;
+    var body = live.pend; live.pend = {}; live.busy = true; body.updatedAt = Date.now();
+    fetch(LIVE.base + '/api/d/batches/' + encodeURIComponent(D.id), { method:'PATCH', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) })
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); live.online = true; })
+      .catch(function(){ delete body.updatedAt; live.pend = dmerge(body, live.pend); live.online = false; setTimeout(flush, 10000); })
+      .then(function(){ live.busy = false; keepPend(); liveShow(); if (live.online && Object.keys(live.pend).length) flush(); });
+  }
+  function same(a, b){ var x = num(a), y = num(b); return isFinite(x) || isFinite(y) ? x === y : true; }
+  function applyRemote(b){
+    if (!b) return;
+    var P = live.pend, changed = false, k;
+    var ch = b.checks || {};
+    for (k in ch) if (!(P.checks && k in P.checks) && !!ch[k] !== !!st.checks[k]) { st.checks[k] = !!ch[k]; changed = true; }
+    var tm = b.timers || {};
+    for (k in tm) {
+      if (!/^(mashStart|mashStep\d+|boilStart)$/.test(k) || (P.timers && k in P.timers)) continue;
+      var v = tm[k] || null;
+      if (v !== (st.timers[k] || null)) { if (v) st.timers[k] = v; else { delete st.timers[k]; if (k === 'mashStart' || k === 'boilStart') clearAlerts(k); } changed = true; }
+    }
+    var me = b.meas || {};
+    for (k in me) {
+      if ((P.meas && k in P.meas) || !document.querySelector('[data-m^="' + k + '"]')) continue;
+      var rv = me[k], lv = st.m[k];
+      if (rv && typeof rv === 'object') {
+        if (!lv || typeof lv !== 'object' || !same(lv.v, rv.v) || (lv.u || 'brix') !== (rv.u || 'brix')) { st.m[k] = { v:rv.v === '' || rv.v == null ? '' : String(rv.v).replace('.', ','), u:rv.u === 'sg' ? 'sg' : 'brix' }; changed = true; }
+      } else if (!same(lv, rv)) { st.m[k] = rv === '' || rv == null ? '' : String(rv).replace('.', ','); changed = true; }
+    }
+    if (typeof b.dayNotes === 'string' && !('dayNotes' in P) && b.dayNotes !== (st.notes || '') && document.activeElement !== notes) { st.notes = b.dayNotes; notes.value = b.dayNotes; changed = true; }
+    if (!changed) return;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-k]'), function(cb){ var c = !!st.checks[cb.getAttribute('data-k')]; cb.checked = c; cb.parentNode.classList.toggle('done', c); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-m]'), function(el){
+      if (el === document.activeElement) return;
+      var p = el.getAttribute('data-m').split('.'), v = p.length > 1 ? (st.m[p[0]] || {})[p[1]] : st.m[p[0]];
+      if (p[1] === 'u') el.value = v || 'brix'; else el.value = v == null ? '' : v;
+    });
+    lbls.forEach(function(f){ f(); }); save(); calc(); tick();
+  }
+  function liveShow(){
+    var el = $('live'); if (!LIVE || !el) return;
+    el.hidden = false; $('liveDone').hidden = false;
+    var n = Object.keys(live.pend).length;
+    el.className = 'live js-only ' + (live.online ? 'on' : 'off');
+    el.textContent = live.online ? (n ? 'Sender til bryggeloggen …' : 'Delt live med bryggeloggen og den andre telefonen')
+      : 'Uten kontakt med bryggeloggen. Det dere gjør lagres her og sendes når nettet er tilbake.';
+  }
+  function pull(){
+    return fetch(LIVE.base + '/api/d/batches/' + encodeURIComponent(D.id), { cache:'no-store' })
+      .then(function(r){ return r.json(); }).then(function(d){ live.online = true; if (d && d.exists) applyRemote(d.data); liveShow(); flush(); })
+      .catch(function(){ live.online = false; liveShow(); });
+  }
+  var LIVE = null, live = { pend:{}, online:false, busy:false, t:null };
+  try { LIVE = window.HGB_LIVE || (location.protocol !== 'file:' && localStorage.getItem('hgb-server') ? { base:localStorage.getItem('hgb-server') } : null); } catch (e) {}
+  if (LIVE) {
+    LIVE.base = String(LIVE.base || '').replace(/\/+$/, '');
+    try { live.pend = JSON.parse(localStorage.getItem(KEY + '-pending')) || {}; } catch (e) {}
+    liveShow(); pull();
+    if (window.EventSource) {
+      var es = new EventSource(LIVE.base + '/api/events');
+      es.onopen = function(){ pull(); };
+      es.onmessage = function(m){ try { var ev = JSON.parse(m.data); if (ev.coll === 'batches' && ev.id === D.id && ev.op === 'set') applyRemote(ev.data); } catch (e) {} };
+      es.onerror = function(){ live.online = false; liveShow(); };
+    }
+    window.addEventListener('online', function(){ pull(); });
+    document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') pull(); });
+  }
   calc(); updRes(); tick(); setInterval(tick, 1000);
   document.addEventListener('visibilitychange', tick);
 })();

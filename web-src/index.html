@@ -26,11 +26,15 @@ button,.btn{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px
 .btn.go,button.go{background:var(--acc);color:var(--acc-ink)}
 button.alt{background:var(--chip);color:var(--ink)}
 .brew{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.brew > div:first-child{min-width:0;overflow-wrap:anywhere}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--chip);margin-left:6px;vertical-align:1px}
+input[type=url]{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;width:100%;min-height:48px;color:var(--ink);background:var(--field)}
+html,body{overflow-x:clip}
 .brew:last-child{border-bottom:0}
 .brew strong{display:block}
 .ok{color:var(--ok);font-weight:600}
 .bad{color:var(--acc);font-weight:600}
-.status{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin-bottom:10px}
+.status{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;margin-bottom:10px}
 [hidden]{display:none!important}
 .seg{display:flex;gap:6px}
 .seg button{flex:1;background:var(--chip);color:var(--ink);padding:10px 8px}
@@ -49,11 +53,17 @@ button.alt{background:var(--chip);color:var(--ink)}
   <p class="muted" style="margin-top:10px">Åpne fila fra Nedlastinger og installer over den gamle. Bryggedagene blir liggende.</p>
 </section>
 <a class="btn" href="tools.html" style="text-decoration:none;justify-content:space-between"><span>Verktøy</span><span style="font-weight:400;opacity:.85">Brix til SG, alkohol, trykk og mer ›</span></a>
+<section id="remote">
+  <h2>Fra bryggeloggen</h2>
+  <div id="rlist"><p class="muted">Henter …</p></div>
+  <div class="row" style="margin-top:10px"><button id="bFetch">Hent fra bryggeloggen</button></div>
+  <p class="muted" style="margin-top:10px">Med nett deles avkrysning, tidtakere, målinger og notater live med bryggeloggen og den andre telefonen. Mister dere nettet, lagres alt her og sendes når det er tilbake.</p>
+</section>
 <section>
-  <h2>Bryggedager</h2>
+  <h2>Bryggedager på telefonen</h2>
   <div id="list"><p class="muted">Ingen bryggedager ennå.</p></div>
   <div class="row" style="margin-top:10px"><label class="btn go" for="file">Åpne bryggedagsfil</label><input type="file" id="file" hidden></div>
-  <p class="muted" style="margin-top:10px">Trykk «Last ned bryggedagsfil» på batchen i bryggeloggen. Fila havner i Nedlastinger, og herfra åpner dere den. Henter dere en ny fil for samme batch, beholder appen det dere har krysset av og målt.</p>
+  <p class="muted" style="margin-top:10px">Uten nett kan dere også bruke fil: trykk «Last ned bryggedagsfil» på batchen i bryggeloggen, og åpne fila herfra. Henter dere en ny versjon av samme batch, beholder appen det dere har krysset av og målt.</p>
   <div id="msg"></div>
 </section>
 <section>
@@ -64,7 +74,10 @@ button.alt{background:var(--chip);color:var(--ink)}
 </section>
 <section>
   <h2>Bryggeloggen</h2>
-  <p class="muted">Oppskrifter, batcher, lager og statistikk ligger i bryggeloggen. Åpne den i Chrome, trykk på menyen med tre prikker og velg «Legg til på startsiden». Da får den et eget ikon og åpner seg uten Claude-appen.</p>
+  <p class="muted">Oppskrifter, batcher, lager og statistikk ligger i bryggeloggen på PC-en, og telefonen når den gjennom Tailscale. Åpne den i Chrome og velg «Legg til på startsiden» for et eget ikon.</p>
+  <div class="row"><a class="btn" id="logLink" href="#" style="text-decoration:none">Åpne bryggeloggen</a></div>
+  <label for="srv" class="muted" style="display:block;margin-top:12px">Adressen til bryggeloggen</label>
+  <div class="row" style="flex-wrap:nowrap;margin-top:4px"><input type="url" id="srv" inputmode="url" autocomplete="off" spellcheck="false"><button class="alt" id="bSrv">Lagre</button></div>
 </section>
 <section>
   <h2>Om appen</h2>
@@ -93,7 +106,7 @@ button.alt{background:var(--chip);color:var(--ink)}
     var l = files().sort(function(a, b){ return (b.added || 0) - (a.added || 0); });
     $('list').innerHTML = l.length ? l.map(function(f){
       return '<div class="brew"><div><strong>' + esc(f.h1) + '</strong><span class="muted">' + esc(f.sub) + '</span></div>'
-        + '<div class="row" style="flex-wrap:nowrap"><button class="go" data-open="' + esc(f.id) + '">Åpne</button><button class="alt" data-del="' + esc(f.id) + '" aria-label="Fjern">✕</button></div></div>';
+        + '<div class="row" style="flex-wrap:nowrap;flex:none"><button class="go" data-open="' + esc(f.id) + '">Åpne</button><button class="alt" data-del="' + esc(f.id) + '" aria-label="Fjern">✕</button></div></div>';
     }).join('') : '<p class="muted">Ingen bryggedager ennå.</p>';
   }
 
@@ -188,6 +201,62 @@ button.alt{background:var(--chip);color:var(--ink)}
     paintTheme();
   });
   paintTheme();
+
+  // ---- The brewing log on the PC (over Tailscale) ----
+  var DEFAULT_SERVER = 'https://cachyjb.tail4884ff.ts.net';
+  function server(){ try { var s = localStorage.getItem('hgb-server'); if (s === null) { localStorage.setItem('hgb-server', DEFAULT_SERVER); s = DEFAULT_SERVER; } return s.replace(/\/+$/, ''); } catch (e) { return DEFAULT_SERVER; } }
+  var ST = { planlagt:'Planlagt', brygging:'Bryggedag', gjaering:'Gjæring', lagring:'Lagring', servering:'På fat', arkivert:'Arkivert' };
+  $('srv').value = server(); $('logLink').href = server() + '/';
+  $('bSrv').addEventListener('click', function(){
+    var v = $('srv').value.trim().replace(/\/+$/, '');
+    if (v && !/^https?:\/\//.test(v)) v = 'https://' + v;
+    try { localStorage.setItem('hgb-server', v); } catch (e) {}
+    $('srv').value = v; $('logLink').href = v + '/'; fetchRemote();
+  });
+  function storePayload(p){
+    var id = String(p.DATA.id);
+    localStorage.setItem('hgb-file-' + id, JSON.stringify(p));
+    if (p.DATA.wcf > 0.9 && p.DATA.wcf < 1.2) localStorage.setItem('hgb-wcf', String(p.DATA.wcf));
+    var l = files(), old = l.find(function(x){ return x.id === id; });
+    l = l.filter(function(x){ return x.id !== id; });
+    l.push({ id:id, no:p.DATA.no, h1:plain(p.H1), sub:plain(p.SUB), added:old ? old.added : Date.now(), fetched:Date.now(), remote:true });
+    saveFiles(l); return id;
+  }
+  var remote = [];
+  function renderRemote(err){
+    var el = $('rlist');
+    if (err) { el.innerHTML = '<p class="muted">' + esc(err) + '</p>'; return; }
+    var l = remote.filter(function(d){ return d.data && d.data.payload && (d.data.status === 'planlagt' || d.data.status === 'brygging'); })
+      .sort(function(a, b){ return (b.data.no || 0) - (a.data.no || 0); });
+    el.innerHTML = l.length ? l.map(function(d){
+      var have = files().some(function(f){ return f.id === d.id; });
+      return '<div class="brew"><div><strong>#' + esc(d.data.no) + ' ' + esc(d.data.name) + '<span class="pill">' + esc(ST[d.data.status] || d.data.status) + '</span></strong>'
+        + '<span class="muted">' + esc(plain(d.data.payload.SUB)) + '</span></div>'
+        + '<button class="go" data-get="' + esc(d.id) + '">' + (have ? 'Åpne' : 'Hent') + '</button></div>';
+    }).join('') : '<p class="muted">Ingen planlagte bryggedager i bryggeloggen. Åpne batchen der og trykk «Send til telefonene».</p>';
+  }
+  function fetchRemote(){
+    $('rlist').innerHTML = '<p class="muted">Henter …</p>';
+    var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function(){ if (ctl) ctl.abort(); }, 8000);
+    fetch(server() + '/api/c/brewdays', { cache:'no-store', signal:ctl ? ctl.signal : undefined })
+      .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(j){
+        remote = j.docs || [];
+        // Brew days already on the phone get the newest version of the sheet. What you have checked and measured stays.
+        remote.forEach(function(d){ var f = files().find(function(x){ return x.id === d.id; }); if (f && d.data && d.data.payload && d.updatedAt > (f.fetched || f.added || 0)) storePayload(d.data.payload); });
+        renderRemote(); render();
+      })
+      .catch(function(){ renderRemote('Fikk ikke kontakt med bryggeloggen. Er Tailscale slått på, og står PC-en på? Bryggedager som allerede er på telefonen, virker uten nett.'); })
+      .then(function(){ clearTimeout(to); });
+  }
+  $('rlist').addEventListener('click', function(e){
+    var b = e.target.closest('[data-get]'); if (!b) return;
+    var d = remote.find(function(x){ return x.id === b.getAttribute('data-get'); }); if (!d) return;
+    location.href = 'brew.html?id=' + encodeURIComponent(storePayload(d.data.payload));
+  });
+  $('bFetch').addEventListener('click', fetchRemote);
+  document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') fetchRemote(); });
+  fetchRemote();
 
   render();
 })();
